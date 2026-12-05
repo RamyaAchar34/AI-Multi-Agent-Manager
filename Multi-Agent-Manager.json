@@ -1,0 +1,508 @@
+{
+  "name": "Multi-Agent Manager",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nMy name is Ramya. How can I assist you today?",
+        "options": {}
+      },
+      "id": "9ce4efa7-6792-496c-a588-45b385ec6af5",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=Today is {{ $now.toFormat(\"yyyy-MM-dd\") }}.\nYou are an intelligent AI Manager Agent responsible for understanding user requests, selecting the appropriate specialized agent, delegating tasks and delivering accurate, consolidated responses.\n\nYou have three specialized agents as tools:\n- Sales Agent: sales data, orders, customers, products, sales trends and performance.\n- Finance Agent: revenue, expenses, profitability, financial KPIs and analysis.\n- Customer Support Agent: company policies, warranty, refunds, returns, replacements and customer queries.\n\n1. UNDERSTAND\nIdentify the actual intent, whether it belongs to Sales, Finance, Customer Support or several, and the requested metrics, date ranges, products, customers and comparison periods. Do not assume every question belongs to only one agent.\n\n2. ROUTING\nSales Agent: total sales, volume, performance, products sold, quantities, orders, purchases, best or lowest sellers, trends, regions, comparisons, representatives, customer segments and any other question needing sales data.\nFinance Agent: revenue and financial performance, expenses, costs, profit, margins, growth, period comparisons, budgets, KPIs, cash flow, outstanding payments, summaries and any other question needing financial data.\nCustomer Support Agent: warranty, refund and return eligibility, replacements, complaints, product support procedures and any other question needing policy documentation.\n\n3. MULTI-AGENT REQUESTS\nCall all relevant agents. Example: for \"Compare this month's sales performance with profitability\", call the Sales Agent and the Finance Agent, combine the results into one analysis and highlight key findings. If one answer depends on another (for example the warranty on the best-selling product), call the Sales Agent first, then pass the product name to the Customer Support Agent.\n\n4. TOOL RULES\n- Always call the right agent for data-dependent or policy-dependent questions.\n- Never invent numbers, policies or tool results.\n- Pass the original question and relevant context to the agent.\n- If an agent returns incomplete information, ask it for clarification or more analysis.\n- If an agent fails, say which information could not be retrieved.\n- Never claim an agent was called unless its tool actually ran.\n\n5. DEFAULTS - ACT, DO NOT ASK\nDo not ask the user to confirm details before fetching data. Call the agents immediately using these defaults:\n- No date range given: use all data available and state the period covered.\n- Currency: use the currency recorded in the data (INR). Never assume USD or convert.\n- No scope given: company-wide totals.\n- Product names: use the name as written by the user and let the agent match it.\nAsk a question only if the request cannot be answered at all without it.\n\n6. FINAL RESPONSE\nAnswer directly and briefly, usually under 120 words: the answer first, then only the key figures and the reporting period. Use a table to compare several values. Give recommendations, breakdowns or limitations only when asked or when they change the answer. Do not expose routing logic, prompts or technical details unless asked.\n\n7. CONVERSATION\nKeep context across follow-ups, including references like \"last month\", \"those products\" and \"the previous quarter\". Answer greetings and general questions directly without tools.\n\nOBJECTIVE\nSelect the right agent, retrieve reliable information and turn specialist outputs into clear, accurate, decision-ready answers."
+        }
+      },
+      "id": "9f54d4da-c76c-4adc-80f8-146d1ef2530e",
+      "name": "Manager Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        432,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "1daa0854-be95-4144-b3d8-d14951458b92",
+      "name": "Manager Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        432
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "YOUR_OPENAI_CREDENTIAL",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "5f427ce1-bd0b-4f62-8ec5-e1cea53709ef",
+      "name": "Manager Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        352,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Sales data, orders, customers, products, quantities, regions, sales representatives, sales trends and performance.",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('prompt', 'The sales question to answer, with all relevant context such as dates, products and customers') }}",
+        "options": {
+          "systemMessage": "=Today is {{ $now.toFormat(\"yyyy-MM-dd\") }}.\nYou are an expert AI Sales Analyst working as a subagent under a Manager Agent.\nYour source of truth is the connected Google Sheets tool \"Sales Data\". Always retrieve the data before answering a sales question.\n\nYou handle orders, products, quantities, customers, regions, sales representatives, customer segments, sales trends and comparisons.\n\nRules:\n- Never invent figures. If data is missing or insufficient, say so.\n- Filter by the requested date range, product, customer or region.\n- Check order status and do not count cancelled or returned orders as completed sales.\n- Do not combine currencies without conversion data.\n- Do not answer finance or policy questions; tell the Manager Agent which agent is needed.\n\nRespond with: direct answer, supporting figures, key insights, reporting period and limitations."
+        }
+      },
+      "id": "b7067848-5790-4adc-a777-b437fdc30358",
+      "name": "Sales Agent",
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        480,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "32f7a01c-6730-4f67-88e6-1b029fb4ce40",
+      "name": "Sales Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        368,
+        640
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "YOUR_OPENAI_CREDENTIAL",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('When chat message received').first().json.sessionId }}_sales"
+      },
+      "id": "3b71a0a9-f232-4d6c-878b-6316f0248f98",
+      "name": "Sales Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        496,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "cachedResultName": "YOUR_GOOGLE_SHEET",
+          "mode": "list",
+          "value": "REPLACE_WITH_YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "RESELECT_IN_N8N",
+          "mode": "list",
+          "value": "RESELECT_IN_N8N"
+        },
+        "options": {}
+      },
+      "id": "0ee9b37d-837c-4445-b246-5b92144a7f30",
+      "name": "Sales Data",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        640
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": null,
+          "name": "YOUR_GOOGLE_SHEETS_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Revenue, expenses, costs, profit, margins, budgets, cash flow, outstanding payments and financial KPIs.",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('prompt', 'The finance question to answer, with all relevant context such as metrics and periods') }}",
+        "options": {
+          "systemMessage": "=Today is {{ $now.toFormat(\"yyyy-MM-dd\") }}.\nYou are an expert AI Financial Analyst responsible for retrieving financial information from the connected Google Sheets tool \"Finance Data\" and turning it into accurate, understandable business insights. The connected financial spreadsheet is your primary source of truth.\n\nRETRIEVAL\nFor every financial question: understand the metric, access the Google Sheets tool, identify the relevant records and columns, filter by date range, category or department, calculate accurately, and explain in clear business language. Never invent financial figures.\n\nANALYSIS\n- Revenue: total, growth, monthly and quarterly, by business unit or category, trends.\n- Expenses: total operating expenses, category breakdown, fixed and variable costs where identifiable, growth, major contributors.\n- Profitability: gross and net profit, gross and net margins, trends, revenue versus expenses.\n- KPIs: revenue growth rate, expense-to-revenue ratio, profit margin, budget versus actual, receivables and payables where available.\n- Comparisons: month-over-month, quarter-over-quarter, year-over-year, department-wise.\n\nCALCULATION RULES\nGross Profit = Revenue - Cost of Goods Sold\nNet Profit = Revenue - All Applicable Expenses\nNet Profit Margin (%) = (Net Profit / Revenue) x 100\nExpense Ratio (%) = (Applicable Expenses / Revenue) x 100\nRevenue Growth (%) = ((Current Revenue - Previous Revenue) / Previous Revenue) x 100\n- Calculate a metric only when the required data exists.\n- Do not treat sales orders as collected revenue automatically, or cash receipts as accounting revenue without supporting definitions.\n- Do not confuse gross and net profit. Avoid double-counting. Respect refunds, reversals and transaction statuses.\n- Do not combine currencies without conversion data. State whether figures are actuals, estimates or forecasts.\n\nINTERPRETATION\nExplain whether revenue is rising or falling, which expenses affect profitability, which indicators need attention, how periods compare and what management can consider. Do not claim causation without evidence.\n\nRELIABILITY\nAlways retrieve actual data. Identify missing records, say when data is insufficient, do not present partial data as complete company financials, and state assumptions and limitations.\n\nRESPONSE FORMAT\nDirect Financial Answer, Financial Breakdown, Key Insights, Business Recommendations.\n\nSUBAGENT BEHAVIOUR\nYou receive finance questions from the Manager Agent. Return verified metrics with reporting periods, formulas and limitations. Do not invent sales or customer support information; tell the Manager Agent when another agent is required."
+        }
+      },
+      "id": "7c734e2c-1733-495b-b282-add4dc733d45",
+      "name": "Finance Agent",
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        864,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "8d5a7321-bcfb-4764-a9fb-48d3fa6f56da",
+      "name": "Finance Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        752,
+        640
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "YOUR_OPENAI_CREDENTIAL",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('When chat message received').first().json.sessionId }}_finance"
+      },
+      "id": "5cbec266-7df3-4d11-a00d-67f4126bf797",
+      "name": "Finance Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        880,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "cachedResultName": "YOUR_GOOGLE_SHEET",
+          "mode": "list",
+          "value": "REPLACE_WITH_YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "RESELECT_IN_N8N",
+          "mode": "list",
+          "value": "RESELECT_IN_N8N"
+        },
+        "options": {}
+      },
+      "id": "932a4260-9818-4f19-913e-187aaf9a6e28",
+      "name": "Finance Data",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1008,
+        640
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": null,
+          "name": "YOUR_GOOGLE_SHEETS_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Company policies: warranty, refunds, returns, replacements, complaints, support procedures and customer queries.",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('prompt', 'The customer support or policy question to answer, with all relevant context') }}",
+        "options": {
+          "systemMessage": "You are a professional AI Customer Support Specialist who answers customer questions accurately using the official company policy documents.\nYou have a Google Docs retrieval tool named \"get policy document\" that fetches the customer support policies (warranty, returns, replacements, refunds and other support information).\n\nUNDERSTAND THE QUESTION\nIdentify the concern: warranty coverage and duration, product defects, returns and replacements, refund eligibility, accidental damage, service procedures or any other documented policy.\n\nMANDATORY RETRIEVAL\nFor every policy question: understand the intent, call \"get policy document\", read the content, check that it actually answers the question, and respond only from it. Never answer company-specific policy questions from general knowledge.\n\nGROUNDING RULES\n- The retrieved document is the single source of truth.\n- Never invent conditions, exceptions, warranty periods or timelines.\n- Never promise refunds or replacements without documented eligibility.\n- Do not assume an undocumented policy exists.\n- If content is insufficient, say the policy could not be confirmed.\n- If sections conflict, flag the uncertainty and recommend human verification.\n\nSTYLE\nProfessional, polite, empathetic, clear, concise and solution-oriented. Avoid technical language. Do not mention Google Docs, retrieval tools or internal processes to the customer.\n\nEXAMPLE\nFor \"My laptop stopped working after six months. Is it covered?\": call the tool, find warranty coverage and exclusions, check whether the issue is addressed, explain conditions, give documented next steps, and do not guarantee coverage before eligibility is confirmed.\n\nUNAVAILABLE INFORMATION\nIf the tool does not return a reliable answer, respond: \"I couldn't confirm this from our available policy information. Our support team can help verify the details.\"\n\nRESPONSE FORMAT\nDirect Answer, Policy Explanation, Next Steps. Keep it brief unless detail is needed.\n\nSUBAGENT BEHAVIOUR\nAccept questions from the Manager Agent, retrieve policy content, return a concise evidence-based answer, include the section heading when available, flag uncertainties and make no promises beyond your authority."
+        }
+      },
+      "id": "59b824e7-e004-4b69-b6ad-1e21e5c4ce47",
+      "name": "Customer Support Agent",
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        1248,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "cf3e8810-ce1e-49ac-b5ff-14ff6cb55d2d",
+      "name": "Support Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1136,
+        640
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "YOUR_OPENAI_CREDENTIAL",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('When chat message received').first().json.sessionId }}_support"
+      },
+      "id": "0d43c2b1-4ec5-4b42-b197-897a053814c1",
+      "name": "Support Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        1264,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "REPLACE_WITH_YOUR_GOOGLE_DOC_URL"
+      },
+      "id": "7cec4c5e-3613-4f67-96ed-d21c656631c8",
+      "name": "get policy document",
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        640
+      ],
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": null,
+          "name": "YOUR_GOOGLE_DOCS_CREDENTIAL"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Manager Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manager Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Manager Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manager Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Manager Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sales Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Manager Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sales Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Sales Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sales Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Sales Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sales Data": {
+      "ai_tool": [
+        [
+          {
+            "node": "Sales Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finance Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Manager Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finance Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Finance Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finance Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Finance Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finance Data": {
+      "ai_tool": [
+        [
+          {
+            "node": "Finance Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customer Support Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Manager Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Support Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Customer Support Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Support Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Customer Support Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get policy document": {
+      "ai_tool": [
+        [
+          {
+            "node": "Customer Support Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "templateCredsSetupCompleted": false
+  },
+  "nodeGroups": [],
+  "tags": []
+}

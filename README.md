@@ -1,64 +1,141 @@
-# Multi-Agent Manager – n8n AI Workflow
+# 🤖 AI-Powered Multi-Agent Manager Using n8n
 
-An n8n workflow that uses a central **Manager Agent** to understand a request, route it to the right specialist, and combine the results when a request spans multiple departments.
+An intelligent AI-powered business assistant built using n8n, OpenAI, Google Sheets, and Google Docs. The system uses a multi-agent architecture to understand user queries, delegate tasks to specialized AI agents, retrieve relevant business information, and generate consolidated responses.
 
-## Overview
+## 🚀 Live Demo
 
-The workflow contains three specialist agents:
+**[Try the Live AI Chatbot](https://kittykattz45.app.n8n.cloud/webhook/995f9ec2-e7ac-4b8b-88fe-59afa5e92b7f/chat)**
 
-- **Sales Agent** – answers questions about orders, customers, products, quantities, regions, sales trends and performance using Google Sheets.
-- **Finance Agent** – analyzes revenue, expenses, costs, profitability and financial KPIs using Google Sheets.
-- **Customer Support Agent** – answers warranty, return, refund, replacement and support-policy questions using a Google Docs policy document.
-- **Manager Agent** – identifies the user's intent, invokes one or more specialist agents, and returns a consolidated response.
+## 📌 Project Overview
 
-## Workflow architecture
+Businesses handle different types of queries related to sales, finance, and customer support. Managing these queries through separate systems can be time-consuming.
 
-`Chat Trigger → Manager Agent → Sales Agent / Finance Agent / Customer Support Agent`
+This project introduces an AI-powered Multi-Agent Manager that acts as a central intelligence layer.
 
-Each agent has its own chat model and conversation memory. The Sales and Finance agents use Google Sheets tools; the Customer Support agent uses a Google Docs tool.
+The Manager Agent understands user requests and delegates them to three specialized AI agents:
 
-## Requirements
+- Sales Agent
+- Finance Agent
+- Customer Support Agent
 
-- An n8n instance with the AI Agent / LangChain nodes used in this workflow
-- An OpenAI API credential configured in n8n
-- A Google Sheets credential with access to your sales and finance spreadsheets
-- A Google Docs credential with access to your company policy document
+Each agent accesses its respective data source, processes the request, and returns relevant information. The Manager Agent combines the responses and delivers a clear, contextual answer.
 
-## Import and configure
+## 🏗️ System Architecture
 
-1. Download `Multi-Agent-Manager.json` from this repository.
-2. In n8n, open **Workflows** and choose **Import from File**.
-3. Select the JSON file.
-4. Open the chat model nodes and select your own OpenAI credential.
-5. Open **Sales Data** and **Finance Data**:
-   - Select your own Google Sheets credential.
-   - Choose the correct spreadsheet and worksheet for each agent.
-   - Confirm the sheet columns and data format match your prompts.
-6. Open **get policy document**:
-   - Select your Google Docs credential.
-   - Replace the placeholder with the URL of your policy document.
-7. Save the workflow, then test each department separately through the chat trigger.
-8. Test a cross-department question, such as comparing sales performance with profitability.
+**User → Chat Trigger → Manager Agent → Specialized AI Agents → Data Sources → Consolidated Response**
 
-## Example questions
+### 1. Manager Agent
+- Understands user intent.
+- Identifies the relevant business department.
+- Routes queries to appropriate specialized agents.
+- Coordinates multiple agents when required.
+- Consolidates responses into meaningful insights.
 
-- **Sales:** "Which product had the highest sales?"
-- **Finance:** "What were the total expenses in the available data?"
-- **Customer support:** "What is the return policy?"
-- **Multi-agent:** "Compare sales performance and profitability."
+### 2. Sales Agent
+**Data Source: Google Sheets**
 
-## Important setup notes
+Handles:
+- Sales performance analysis.
+- Product and customer information.
+- Order and quantity analysis.
+- Best-selling and lowest-selling products.
+- Regional sales trends.
+- Sales comparisons.
 
-- The exported workflow is **inactive** and has been sanitized for sharing. Credential IDs, the original Google Sheets document reference, the Google Docs URL, and instance-specific identifiers have been removed or replaced with placeholders.
-- You must connect your own credentials and select your own documents and sheets before running it.
-- The sample prompts expect the relevant sales, finance and policy data to exist in those connected sources. The workflow does not include the underlying spreadsheet or policy document.
-- Do not commit API keys, OAuth tokens, private customer data, or confidential company documents to GitHub.
-- Review the workflow in your own n8n version after import; node availability and configuration can vary by n8n version.
+### 3. Finance Agent
+**Data Source: Google Sheets**
 
-## Built with
+Handles:
+- Revenue and expense analysis.
+- Gross and net profit calculations.
+- Profit margin analysis.
+- Revenue growth.
+- Financial KPIs.
+- Period-over-period comparisons.
 
-- n8n
-- OpenAI Chat Model
-- AI Agents and agent tools
-- Google Sheets
-- Google Docs
+### 4. Customer Support Agent
+**Data Source: Google Docs**
+
+Handles:
+- Warranty-related queries.
+- Refund and return policies.
+- Product replacements.
+- Product defects.
+- Customer support procedures.
+- Policy-based customer assistance.
+
+## 🛠️ Technology Stack
+
+- n8n – Workflow automation and orchestration.
+- OpenAI – AI models and intelligent responses.
+- AI Agents – Specialized task delegation.
+- Google Sheets – Business data integration.
+- Google Docs – Policy document integration.
+- AI Memory – Conversational context management.
+- Webhook – Chatbot accessibility.
+
+## ⭐ Key Features
+
+- Multi-agent architecture.
+- Intelligent query classification and routing.
+- Specialized sales, finance, and customer support agents.
+- Google Sheets and Google Docs integration.
+- Multi-agent coordination for cross-functional questions.
+- Conversational memory.
+- Context-aware responses.
+- Data-grounded financial analysis.
+- Policy-based customer support.
+
+## 💡 Example Use Cases
+
+| User Query | Responsible Agent |
+|---|---|
+| Which product has the highest sales? | Sales Agent |
+| What is the total revenue? | Finance Agent |
+| Calculate the net profit margin. | Finance Agent |
+| What is the company's warranty policy? | Customer Support Agent |
+| Compare sales performance with profitability. | Sales + Finance Agents |
+
+## ⚙️ Workflow Configuration
+
+The workflow consists of:
+- One Chat Trigger.
+- One Manager AI Agent.
+- Three specialized AI Agent tools.
+- Four OpenAI Chat Model nodes.
+- Four Memory nodes.
+- Two Google Sheets tools.
+- One Google Docs tool.
+
+## 📂 Repository Structure
+
+```text
+AI-Multi-Agent-Manager/
+│
+├── README.md
+├── Multi-Agent-Manager.json
+└── .gitignore
+```
+
+## 🔧 Setup Instructions
+
+1. Download the workflow JSON file.
+2. Import it into your n8n instance.
+3. Configure your OpenAI credentials.
+4. Connect your Google Sheets account.
+5. Select the relevant Sales and Finance spreadsheets.
+6. Connect your Google Docs account.
+7. Configure the company policy document.
+8. Test the workflow using different business queries.
+
+Note: Credentials and access to the original Google Drive documents are not included in the exported workflow. Configure your own accounts and data sources before running it.
+
+## 🎯 Project Objective
+
+To demonstrate how multiple specialized AI agents can work together through workflow automation to simplify business information retrieval, financial analysis, sales insights, and customer support.
+
+---
+
+**Developed by Ramya Achar**
+
+*Exploring AI Agents, Business Analytics and Intelligent Automation.*
